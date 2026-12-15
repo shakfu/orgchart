@@ -5,6 +5,10 @@ dist/
 *.so
 *.pyd
 
+# app build
+examples/output/*.pdf
+examples/output/*.png
+
 # Virtual environments
 .venv/
 venv/

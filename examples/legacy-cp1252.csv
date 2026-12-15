@@ -1,0 +1,5 @@
+id,name,title,department,manager_id
+1,José Martínez,Director General,Dirección,
+2,Björn Åkesson,Head of Café Operations,Operaciones,1
+3,Françoise Léger,“Interim” Controller,Finanzas,1
+4,Señor Núñez,Barista – Night Shift,Operaciones,2

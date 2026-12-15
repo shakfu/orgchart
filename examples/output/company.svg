@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="371.22" height="317.6" viewBox="0 0 371.22 317.6" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g stroke="#666666" stroke-width="1">
+<line x1="146.68" y1="80.4" x2="286.88" y2="80.4"/>
+<line x1="146.68" y1="80.4" x2="146.68" y2="98.4"/>
+<line x1="286.88" y1="80.4" x2="286.88" y2="98.4"/>
+<line x1="216.78" y1="62.4" x2="216.78" y2="80.4"/>
+<line x1="146.68" y1="158.8" x2="146.68" y2="176.8"/>
+<line x1="146.68" y1="140.8" x2="146.68" y2="158.8"/>
+<line x1="82.67" y1="237.2" x2="210.68" y2="237.2"/>
+<line x1="82.67" y1="237.2" x2="82.67" y2="255.2"/>
+<line x1="210.68" y1="237.2" x2="210.68" y2="255.2"/>
+<line x1="146.68" y1="219.2" x2="146.68" y2="237.2"/>
+<line x1="286.88" y1="158.8" x2="286.88" y2="176.8"/>
+<line x1="286.88" y1="140.8" x2="286.88" y2="158.8"/>
+</g>
+<g stroke="#666666" stroke-width="1" stroke-dasharray="4 3">
+</g>
+<g stroke="#333333" stroke-width="1" fill="#111111" text-anchor="middle">
+<g data-id="0"><title>Ada Lovelace | Chief Executive Officer | Executive</title>
+<rect x="155.93" y="20" width="121.7" height="42.4" fill="#dbeafe"/>
+<text x="216.78" y="38.27" font-size="12" stroke="none" font-weight="bold">Ada Lovelace</text>
+<text x="216.78" y="50.95" font-size="10" stroke="none">Chief Executive Officer</text>
+</g>
+<g data-id="0.0"><title>Grace Hopper | Chief Technology Officer | Engineering</title>
+<rect x="81.66" y="98.4" width="130.04" height="42.4" fill="#ffedd5"/>
+<text x="146.68" y="116.67" font-size="12" stroke="none" font-weight="bold">Grace Hopper</text>
+<text x="146.68" y="129.36" font-size="10" stroke="none">Chief Technology Officer</text>
+</g>
+<g data-id="0.0.0"><title>Linus Torvalds | Engineering Manager | Engineering</title>
+<rect x="88.88" y="176.8" width="115.6" height="42.4" fill="#ffedd5"/>
+<text x="146.68" y="195.07" font-size="12" stroke="none" font-weight="bold">Linus Torvalds</text>
+<text x="146.68" y="207.76" font-size="10" stroke="none">Engineering Manager</text>
+</g>
+<g data-id="0.0.0.0"><title>Margaret Hamilton | Senior Engineer | Engineering</title>
+<rect x="20" y="255.2" width="125.35" height="42.4" fill="#ffedd5"/>
+<text x="82.67" y="273.47" font-size="12" stroke="none" font-weight="bold">Margaret Hamilton</text>
+<text x="82.67" y="286.16" font-size="10" stroke="none">Senior Engineer</text>
+</g>
+<g data-id="0.0.0.1"><title>Donald Knuth | Senior Engineer | Engineering</title>
+<rect x="161.35" y="255.2" width="98.66" height="42.4" fill="#ffedd5"/>
+<text x="210.68" y="273.47" font-size="12" stroke="none" font-weight="bold">Donald Knuth</text>
+<text x="210.68" y="286.16" font-size="10" stroke="none">Senior Engineer</text>
+</g>
+<g data-id="0.1"><title>Alan Turing | Chief Financial Officer | Finance</title>
+<rect x="227.7" y="98.4" width="118.36" height="42.4" fill="#dcfce7"/>
+<text x="286.88" y="116.67" font-size="12" stroke="none" font-weight="bold">Alan Turing</text>
+<text x="286.88" y="129.36" font-size="10" stroke="none">Chief Financial Officer</text>
+</g>
+<g data-id="0.1.0"><title>Katherine Johnson | Controller | Finance</title>
+<rect x="222.53" y="176.8" width="128.68" height="42.4" fill="#dcfce7"/>
+<text x="286.88" y="195.07" font-size="12" stroke="none" font-weight="bold">Katherine Johnson</text>
+<text x="286.88" y="207.76" font-size="10" stroke="none">Controller</text>
+</g>
+</g></svg>

@@ -1,0 +1,27 @@
+{
+  "id": "ceo",
+  "name": "Daniel Okonkwo-Fairweather",
+  "title": "Founder, President and Chief Executive Officer",
+  "department": "Executive",
+  "children": [
+    {
+      "name": "Laura Kim",
+      "title": "Director of Engineering",
+      "department": "Engineering",
+      "children": [
+        {"name": "Peter Lund", "title": "Backend Engineer", "department": "Engineering"},
+        {"name": "Asha Nair", "title": "Frontend Engineer", "department": "Engineering"},
+        {"name": "Marco Bianchi", "title": "Site Reliability Engineer", "department": "Infrastructure"}
+      ]
+    },
+    {
+      "name": "Grace Mwangi",
+      "title": "Director of Marketing and Communications",
+      "department": "Marketing",
+      "children": [
+        {"name": "Tom Fischer", "title": "Content Strategist", "department": "Marketing"}
+      ]
+    },
+    {"name": "Ana Lucia Fernandez de la Torre", "title": "Executive Assistant", "department": "Executive"}
+  ]
+}

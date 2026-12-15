@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import io
 import itertools
 import json
@@ -54,7 +55,7 @@ def test_csv_headers_case_insensitive_and_id_defaults_to_name() -> None:
 
 def test_load_csv_file_strips_bom(tmp_path: Path) -> None:
     p = tmp_path / "org.csv"
-    p.write_bytes("﻿name,manager\nAda,\nBob,Ada\n".encode())
+    p.write_bytes("\ufeffname,manager\nAda,\nBob,Ada\n".encode())
     (root,) = orgchart.load(p)
     assert names(root) == ["Ada", ["Bob"]]
 
@@ -143,6 +144,211 @@ def test_invalid_records(records: list[object], message: str) -> None:
 def test_invalid_text(text: str, fmt: str, message: str) -> None:
     with pytest.raises(orgchart.OrgChartError, match=message):
         orgchart.loads(text, fmt)
+
+
+# --- input robustness --------------------------------------------------------
+
+
+def test_header_names_normalised_and_manager_id_alias() -> None:
+    (root,) = orgchart.loads(" ID ,Name,Manager-ID\n1,Ada,\n2,Bob,1\n", "csv")
+    assert names(root) == ["Ada", ["Bob"]]
+
+
+def test_manager_and_manager_id_together_are_duplicates() -> None:
+    with pytest.raises(orgchart.OrgChartError, match="duplicate column"):
+        orgchart.loads("name,manager,manager_id\nA,,\n", "csv")
+
+
+HR_EXPORT = (
+    "Employee Number,Full Name,Job Title,Reports To,Org Unit\ne1,Ada,CEO,,Exec\ne2,Bob,CTO,e1,Eng\n"
+)
+HR_COLUMNS = {
+    "Employee Number": "id",
+    "Full Name": "name",
+    "job-title": "title",  # matched after normalisation, like headers
+    "Reports To": "manager_id",  # targets accept aliases too
+    "Org Unit": "department",
+}
+
+
+def test_column_mapping_reads_an_hr_export() -> None:
+    (root,) = orgchart.loads(HR_EXPORT, "csv", columns=HR_COLUMNS)
+    assert names(root) == ["Ada", ["Bob"]]
+    assert (root.reports[0].id, root.reports[0].title, root.reports[0].department) == (
+        "e2",
+        "CTO",
+        "Eng",
+    )
+
+
+def test_column_mapping_applies_to_records_and_nested_json() -> None:
+    (root,) = orgchart.from_records(
+        [{"who": "A", "key": "a"}, {"who": "B", "boss": "a"}],
+        columns={"who": "name", "key": "id", "boss": "manager"},
+    )
+    assert names(root) == ["A", ["B"]]
+    data = '{"who": "A", "team": [{"who": "B"}]}'
+    (root,) = orgchart.loads(data, "json", columns={"who": "name", "team": "children"})
+    assert names(root) == ["A", ["B"]]
+
+
+@pytest.mark.parametrize(
+    ("columns", "message"),
+    [
+        ({"Full Name": "fullname"}, "unknown field 'fullname'"),
+        ({**HR_COLUMNS, "Reprots To": "manager"}, "'reprots_to' not found in the input"),
+        ({**HR_COLUMNS, "Job Title": "name"}, "duplicate column"),
+    ],
+)
+def test_column_mapping_errors(columns: dict[str, str], message: str) -> None:
+    with pytest.raises(orgchart.OrgChartError, match=message):
+        orgchart.loads(HR_EXPORT, "csv", columns=columns)
+
+
+def test_csv_skips_blank_rows_and_reports_real_line_numbers() -> None:
+    text = 'id,name\n1,"Ada\nLovelace"\n\n,,\n2,\n'
+    with pytest.raises(orgchart.OrgChartError, match="line 6: missing 'name'"):
+        orgchart.loads(text, "csv")
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("name,manager\nA,,surprise\n", "line 2: more values than header columns"),
+        ("name,Name\nA,B\n", "duplicate column"),
+        ("id,title\n1,CEO\n", "missing required column 'name'"),
+        ("", "no people found"),
+        ("name\n", "no people found"),
+    ],
+)
+def test_csv_structure_errors(text: str, message: str) -> None:
+    with pytest.raises(orgchart.OrgChartError, match=message):
+        orgchart.loads(text, "csv")
+
+
+def test_empty_json_is_an_error() -> None:
+    with pytest.raises(orgchart.OrgChartError, match="no people found"):
+        orgchart.loads("[]", "json")
+
+
+def test_text_is_normalised() -> None:
+    (root,) = orgchart.loads('name,title\n"  Ada \t\n Love\x01lace ",C\x0bEO\n', "csv")
+    assert (root.name, root.title) == ("Ada Lovelace", "C EO")
+
+
+@pytest.mark.parametrize("value", [{"first": "Ada"}, ["Ada"], True])
+def test_structured_json_values_are_rejected(value: object) -> None:
+    with pytest.raises(orgchart.OrgChartError, match="'name' must be text"):
+        orgchart.from_records([{"name": value}])
+
+
+def test_integral_float_ids_match_integer_ids() -> None:
+    (root,) = orgchart.loads(
+        '[{"id": 1, "name": "A"}, {"id": 2.5, "name": "B", "manager": 1.0}]', "json"
+    )
+    assert root.reports[0].id == "2.5"
+
+
+def test_nested_reports_alias_and_conflict() -> None:
+    (root,) = orgchart.loads('{"name": "A", "reports": [{"name": "B", "reports": null}]}', "json")
+    assert names(root) == ["A", ["B"]]
+    with pytest.raises(orgchart.OrgChartError, match="duplicate field 'children'"):
+        orgchart.loads('{"name": "A", "reports": [], "children": []}', "json")
+
+
+def test_nested_manager_field_is_rejected() -> None:
+    with pytest.raises(orgchart.OrgChartError, match="take their manager from nesting"):
+        orgchart.loads('{"name": "A", "children": [{"name": "B", "manager": "X"}]}', "json")
+
+
+def test_cycle_is_named() -> None:
+    with pytest.raises(orgchart.OrgChartError, match="cycle: a -> c -> b -> a"):
+        orgchart.loads("id,name,manager\na,A,c\nb,B,a\nc,C,b\nd,D,\n", "csv")
+
+
+def test_deep_hierarchy_does_not_hit_recursion_limit() -> None:
+    # Built as text: json.dumps itself recurses on Python < 3.12.
+    depth = 1500  # beyond the default recursion limit of 1000
+    text = '{"name": "n", "children": [' * depth + '{"name": "n"}' + "]}" * depth
+    try:
+        roots = orgchart.loads(text, "json")
+    except orgchart.OrgChartError as e:  # the decoder's own limit, on older Pythons
+        assert "nested too deeply" in str(e)
+        roots = orgchart.from_records(
+            [{"id": "0", "name": "n"}]
+            + [{"id": str(i), "name": "n", "manager": str(i - 1)} for i in range(1, depth + 1)]
+        )
+    chart = orgchart.layout(roots)
+    assert len(chart.boxes) == depth + 1
+
+
+def test_encoding_errors_and_option() -> None:
+    raw = "name\nJos\xe9\n".encode("cp1252")
+    with pytest.raises(orgchart.OrgChartError, match=r"org.csv: not valid UTF-8 text .*byte 8"):
+        orgchart.loads(raw, "csv", source="org.csv")
+    (root,) = orgchart.loads(raw, "csv", encoding="cp1252")
+    assert root.name == "Jos\xe9"
+    with pytest.raises(orgchart.OrgChartError, match="unknown encoding"):
+        orgchart.loads(raw, "csv", encoding="nope")
+
+
+def test_departments_get_fills_in_order_of_first_appearance() -> None:
+    records = [
+        {"id": "a", "name": "A", "department": "Exec"},
+        {"id": "b", "name": "B", "department": "Eng", "manager": "a"},
+        {"id": "c", "name": "C", "department": "Exec", "manager": "a"},
+        {"id": "d", "name": "D", "department": "Eng", "manager": "a", "color": "#123"},
+        {"id": "e", "name": "E", "manager": "a"},
+    ]
+    style = orgchart.Style()
+    fill = {b.person.id: b.fill for b in orgchart.layout(orgchart.from_records(records)).boxes}
+    assert fill == {
+        "a": style.palette[0],
+        "b": style.palette[1],
+        "c": style.palette[0],
+        "d": "#123",
+        "e": style.fill,
+    }
+
+
+def test_separate_trees_use_root_gap() -> None:
+    roots = orgchart.from_records([{"name": "A"}, {"name": "B"}])
+    a, b = orgchart.layout(roots, orgchart.Style(root_gap=100)).boxes
+    assert b.x - (a.x + a.w) == pytest.approx(100)
+
+
+def test_svg_strips_xml_invalid_characters_from_library_input() -> None:
+    chart = orgchart.layout([orgchart.Person("x\x01", "A\x00B")])
+    root = ElementTree.fromstring(orgchart.to_svg(chart))
+    assert [t.text for t in root.iter("{http://www.w3.org/2000/svg}text")] == ["AB"]
+
+
+def _example_table() -> list[tuple[str, str, list[str]]]:
+    spec = importlib.util.spec_from_file_location("render_examples", EXAMPLES / "render.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    table: list[tuple[str, str, list[str]]] = module.EXAMPLES
+    return table
+
+
+EXAMPLE_TABLE = _example_table()
+
+
+def test_every_example_input_is_rendered() -> None:
+    inputs = {p.name for p in EXAMPLES.iterdir() if p.suffix in (".csv", ".json")}
+    assert inputs == {src for src, _, _ in EXAMPLE_TABLE}
+    assert len({name for _, name, _ in EXAMPLE_TABLE}) == len(EXAMPLE_TABLE)
+
+
+@pytest.mark.parametrize(
+    ("src", "args"),
+    [(src, args) for src, _, args in EXAMPLE_TABLE],
+    ids=[n for _, n, _ in EXAMPLE_TABLE],
+)
+def test_examples_render(src: str, args: list[str], tmp_path: Path) -> None:
+    assert main([str(EXAMPLES / src), "-o", str(tmp_path / "out.svg"), *args]) == 0
+    ElementTree.parse(tmp_path / "out.svg")
 
 
 # --- text --------------------------------------------------------------------
@@ -319,6 +525,31 @@ def test_dotted_lines_avoid_boxes_in_random_charts(seed: int) -> None:
         assert hits == []
 
 
+def runs_along(a: Line, b: Line, tol: float) -> bool:
+    """Brute-force check: parallel, within *tol*, and overlapping by more than *tol*."""
+    if a.y1 == a.y2 and b.y1 == b.y2 and abs(a.y1 - b.y1) < tol:
+        lo, hi = max(min(a.x1, a.x2), min(b.x1, b.x2)), min(max(a.x1, a.x2), max(b.x1, b.x2))
+        return hi - lo > tol
+    if a.x1 == a.x2 and b.x1 == b.x2 and abs(a.x1 - b.x1) < tol:
+        lo, hi = max(min(a.y1, a.y2), min(b.y1, b.y2)), min(max(a.y1, a.y2), max(b.y1, b.y2))
+        return hi - lo > tol
+    return False
+
+
+@pytest.mark.parametrize("example", ["matrix.csv", "acme.csv"])
+def test_dotted_lines_do_not_run_along_other_lines(example: str) -> None:
+    chart = orgchart.layout(orgchart.load(EXAMPLES / example))
+    s = chart.style
+    tol = min(s.level_gap / 4, s.sibling_gap / 2) / 2
+    dashed = [ln for ln in chart.lines if ln.dashed]
+    assert dashed
+    for i, d in enumerate(dashed):
+        assert d.x1 == d.x2 or d.y1 == d.y2  # no diagonal fallback
+        for other in chart.lines:
+            if other is not d and other not in dashed[i - 1 : i + 2]:
+                assert not runs_along(d, other, tol), (d, other)
+
+
 def test_layout_text_fits_box() -> None:
     roots = random_forest(3)
     chart = orgchart.layout(roots)
@@ -376,7 +607,11 @@ def test_svg_is_wellformed_and_escaped(chart: Chart) -> None:
     ns = "{http://www.w3.org/2000/svg}"
     texts = [t.text for t in root.iter(f"{ns}text")]
     assert "<Eve & (Co)\\>" in texts and "Se\xf1or" in texts
-    assert len(root.findall(f"{ns}g/{ns}rect")) == len(chart.boxes)
+    people = root.findall(f".//{ns}g[@data-id]")
+    assert [g.get("data-id") for g in people] == [b.person.id for b in chart.boxes]
+    for g, box in zip(people, chart.boxes):
+        assert len(g.findall(f"{ns}rect")) == 1
+        assert g.findtext(f"{ns}title", "").startswith(box.person.name)
     dashed = [g for g in root.findall(f"{ns}g") if g.get("stroke-dasharray")]
     assert len(dashed) == 1 and len(dashed[0]) == sum(ln.dashed for ln in chart.lines)
 
@@ -393,7 +628,7 @@ def test_pdf_base14(chart: Chart) -> None:
 
 
 def test_pdf_base14_warns_on_unencodable_text() -> None:
-    chart = orgchart.layout(orgchart.from_records([{"name": "漢"}]))
+    chart = orgchart.layout(orgchart.from_records([{"name": "\u6f22"}]))
     with pytest.warns(UserWarning, match="cp1252"):
         pdf = orgchart.to_pdf(chart)
     assert b"(?) Tj" in pdf_content(pdf)
@@ -402,7 +637,7 @@ def test_pdf_base14_warns_on_unencodable_text() -> None:
 @pytest.mark.parametrize("kind", ["ttf", "otf"])
 def test_pdf_embeds_subset_font(kind: str, request: pytest.FixtureRequest) -> None:
     font = str(request.getfixturevalue(kind))
-    roots = orgchart.from_records([{"name": "A 漢", "title": "A"}])
+    roots = orgchart.from_records([{"name": "A \u6f22", "title": "A"}])
     chart = orgchart.layout(roots, orgchart.Style(font=font))
     pdf = orgchart.to_pdf(chart)
     check_pdf_xref(pdf)
@@ -411,8 +646,8 @@ def test_pdf_embeds_subset_font(kind: str, request: pytest.FixtureRequest) -> No
         assert b"/FontFile2" in pdf and b"/CIDFontType2" in pdf
     else:
         assert b"/FontFile3" in pdf and b"/Subtype /OpenType" in pdf
-    gid = {"A": 2, " ": 1, "漢": 3}
-    shown = "".join(f"{gid[c]:04x}" for c in "A 漢").encode()
+    gid = {"A": 2, " ": 1, "\u6f22": 3}
+    shown = "".join(f"{gid[c]:04x}" for c in "A \u6f22").encode()
     assert b"<" + shown + b"> Tj" in pdf_content(pdf)
     # ToUnicode maps the CJK glyph back to U+6F22, so the text can be copied.
     cmaps = [zlib.decompress(s) for s in re.findall(rb"stream\n(.*?)\nendstream", pdf, re.DOTALL)]
@@ -525,6 +760,63 @@ def test_cli_reports_errors_and_warnings(
 def test_cli_rejects_bad_options(extra: list[str]) -> None:
     with pytest.raises(SystemExit):
         main([str(EXAMPLES / "acme.csv"), *extra])
+
+
+def test_cli_refuses_to_overwrite_input(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    src = tmp_path / "org.csv"
+    src.write_text("name\nA\n")
+    assert main([str(src), "-o", str(src), "-f", "svg"]) == 1
+    assert "refusing to overwrite" in capsys.readouterr().err
+    assert src.read_text() == "name\nA\n"
+
+
+def test_cli_stdin_to_stdout(
+    monkeypatch: pytest.MonkeyPatch, capsysbinary: pytest.CaptureFixture[bytes]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"name\nA\n")))
+    assert main(["-", "-i", "csv", "-f", "pdf"]) == 0
+    assert capsysbinary.readouterr().out.startswith(b"%PDF")
+
+
+def test_cli_column_mapping(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    src = tmp_path / "hr.csv"
+    src.write_text(HR_EXPORT)
+    args = [str(src), "-o", str(tmp_path / "x.svg")]
+    for k, v in HR_COLUMNS.items():
+        args += ["--column", f"{k}={v}"]
+    assert main(args) == 0
+    assert 'data-id="e2"' in (tmp_path / "x.svg").read_text()
+    assert main([*args, "--column", "Reprots To=manager"]) == 1
+    assert "hr.csv: column mapping: 'reprots_to' not found" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("item", ["noequals", "=name", "Full Name="])
+def test_cli_rejects_malformed_column(item: str) -> None:
+    with pytest.raises(SystemExit):
+        main([str(EXAMPLES / "acme.csv"), "--column", item])
+
+
+def test_cli_stdin_requires_input_format() -> None:
+    with pytest.raises(SystemExit):
+        main(["-"])
+
+
+def test_cli_input_format_overrides_suffix(tmp_path: Path) -> None:
+    src = tmp_path / "org.txt"
+    src.write_text("name\nA\n")
+    assert main([str(src), "-i", "csv"]) == 0
+    assert (tmp_path / "org.svg").exists()
+
+
+def test_cli_reports_unwritable_output(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = tmp_path / "missing-dir" / "x.svg"
+    assert main([str(EXAMPLES / "acme.csv"), "-o", str(out)]) == 1
+    assert "orgchart: error:" in capsys.readouterr().err
+
+
+def test_cli_legacy_example_needs_its_encoding(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(EXAMPLES / "legacy-cp1252.csv"), "-o", "-"]) == 1
+    assert "not valid UTF-8" in capsys.readouterr().err
 
 
 # --- packaging ---------------------------------------------------------------

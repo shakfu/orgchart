@@ -1,0 +1,12 @@
+Employee Number,Full Name,Job Title,Reports To,Org Unit,Location,Start Date
+1001,Maren Holloway,Managing Director,,Leadership,London,2015-03-02
+1002,Tobias Fenwick,Head of Finance,1001,Finance,London,2016-07-11
+1003,Ingrid Solberg,Head of People,1001,People,Oslo,2018-01-15
+1004,Rafael Quintero,Head of Engineering,1001,Engineering,Madrid,2017-09-04
+1005,Priya Natarajan,Financial Controller,1002,Finance,London,2019-02-18
+1006,Oskar Lindqvist,Payroll Specialist,1005,Finance,Oslo,2021-06-01
+1007,Chiara Bellini,Recruiter,1003,People,Milan,2022-04-19
+1008,Dawit Bekele,Engineering Manager,1004,Engineering,Madrid,2018-10-08
+1009,Lucia Ferraz,Backend Engineer,1008,Engineering,Lisbon,2020-01-06
+1010,Henrik Aas,Frontend Engineer,1008,Engineering,Oslo,2021-03-22
+1011,Aiko Morimoto,QA Engineer,1008,Engineering,Remote,2023-05-15

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import unicodedata
 import warnings
 import zlib
 from collections.abc import Callable
@@ -16,9 +17,9 @@ from typing import Any
 from xml.sax.saxutils import escape, quoteattr
 
 from orgchart.fonts import EmbeddedFont, load_font
-from orgchart.layout import Chart, Line, Style, font_metrics
+from orgchart.layout import Chart, Line, Style, Text, font_metrics
 
-__all__ = ["FORMATS", "save", "to_pdf", "to_png", "to_svg"]
+__all__ = ["FORMATS", "render", "save", "to_pdf", "to_png", "to_svg"]
 
 FORMATS = ("svg", "pdf", "png")
 _BOLD_ATTR = ' font-weight="bold"'
@@ -63,19 +64,47 @@ def to_svg(chart: Chart) -> str:
             if ln.dashed == dashed
         ]
         out.append("</g>")
-    out.append(f'<g stroke="{s.stroke}" stroke-width="{_n(s.stroke_width)}">')
-    out += [
-        f'<rect x="{_n(b.x)}" y="{_n(b.y)}" width="{_n(b.w)}" height="{_n(b.h)}" fill="{b.fill}"/>'
-        for b in chart.boxes
-    ]
-    out.append(f'</g><g fill="{s.text}" text-anchor="middle">')
-    out += [
-        f'<text x="{_n(t.x)}" y="{_n(t.y)}" font-size="{_n(t.size)}"'
-        f"{_BOLD_ATTR if t.bold else ''}>{escape(t.text)}</text>"
-        for t in chart.texts
-    ]
+    texts: dict[int, list[Text]] = {}
+    for t in chart.texts:
+        texts.setdefault(t.box, []).append(t)
+    out.append(
+        f'<g stroke="{s.stroke}" stroke-width="{_n(s.stroke_width)}" fill="{s.text}" '
+        'text-anchor="middle">'
+    )
+    for i, b in enumerate(chart.boxes):
+        p = b.person
+        tip = " | ".join(x for x in (p.name, p.title, p.department) if x)
+        out.append(f"<g data-id={_xml_attr(p.id)}><title>{_xml_text(tip)}</title>")
+        out.append(
+            f'<rect x="{_n(b.x)}" y="{_n(b.y)}" width="{_n(b.w)}" height="{_n(b.h)}" '
+            f'fill="{b.fill}"/>'
+        )
+        out += [
+            f'<text x="{_n(t.x)}" y="{_n(t.y)}" font-size="{_n(t.size)}" stroke="none"'
+            f"{_BOLD_ATTR if t.bold else ''}>{_xml_text(t.text)}</text>"
+            for t in texts.get(i, [])
+        ]
+        out.append("</g>")
     out.append("</g></svg>\n")
     return "\n".join(out)
+
+
+def _xml_safe(text: str) -> str:
+    """Drop characters XML 1.0 forbids; the loaders already do, library callers may not."""
+    return "".join(
+        c
+        for c in text
+        if c in "\t\n\r"
+        or (unicodedata.category(c) not in ("Cc", "Cs") and c not in "\ufffe\uffff")
+    )
+
+
+def _xml_text(text: str) -> str:
+    return escape(_xml_safe(text))
+
+
+def _xml_attr(text: str) -> str:
+    return quoteattr(_xml_safe(text))
 
 
 def _pdf_literal(text: str) -> bytes:
@@ -298,15 +327,20 @@ def to_png(chart: Chart, scale: float = 2.0) -> bytes:
     return buf.getvalue()
 
 
+def render(chart: Chart, fmt: str, scale: float = 2.0) -> bytes:
+    """Return *chart* encoded as ``"svg"``, ``"pdf"`` or ``"png"``."""
+    fmt = fmt.lower()
+    if fmt == "svg":
+        return to_svg(chart).encode("utf-8")
+    if fmt == "pdf":
+        return to_pdf(chart)
+    if fmt == "png":
+        return to_png(chart, scale)
+    raise ValueError(f"unsupported output format {fmt!r}; choose from {', '.join(FORMATS)}")
+
+
 def save(chart: Chart, path: str | Path, fmt: str | None = None, scale: float = 2.0) -> None:
     """Write *chart* to *path*; *fmt* defaults to the file extension."""
     path = Path(path)
-    fmt = (fmt or path.suffix.lstrip(".")).lower()
-    if fmt == "svg":
-        path.write_text(to_svg(chart), encoding="utf-8")
-    elif fmt == "pdf":
-        path.write_bytes(to_pdf(chart))
-    elif fmt == "png":
-        path.write_bytes(to_png(chart, scale))
-    else:
-        raise ValueError(f"unsupported output format {fmt!r}; choose from {', '.join(FORMATS)}")
+    data = render(chart, fmt or path.suffix.lstrip("."), scale)
+    path.write_bytes(data)

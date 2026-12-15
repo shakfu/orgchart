@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060.21" height="396" viewBox="0 0 1060.21 396" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g stroke="#666666" stroke-width="1">
+<line x1="511.16" y1="119.6" x2="495.16" y2="119.6"/>
+<line x1="242.18" y1="158.8" x2="780.13" y2="158.8"/>
+<line x1="242.18" y1="158.8" x2="242.18" y2="176.8"/>
+<line x1="780.13" y1="158.8" x2="780.13" y2="176.8"/>
+<line x1="511.16" y1="62.4" x2="511.16" y2="158.8"/>
+<line x1="242.18" y1="276.4" x2="226.18" y2="276.4"/>
+<line x1="95.02" y1="315.6" x2="389.33" y2="315.6"/>
+<line x1="95.02" y1="315.6" x2="95.02" y2="333.6"/>
+<line x1="254.68" y1="315.6" x2="254.68" y2="333.6"/>
+<line x1="389.33" y1="315.6" x2="389.33" y2="333.6"/>
+<line x1="242.18" y1="219.2" x2="242.18" y2="315.6"/>
+<line x1="565.06" y1="237.2" x2="995.21" y2="237.2"/>
+<line x1="565.06" y1="237.2" x2="565.06" y2="255.2"/>
+<line x1="856.13" y1="237.2" x2="856.13" y2="255.2"/>
+<line x1="995.21" y1="237.2" x2="995.21" y2="255.2"/>
+<line x1="780.13" y1="219.2" x2="780.13" y2="237.2"/>
+<line x1="506.2" y1="315.6" x2="623.91" y2="315.6"/>
+<line x1="506.2" y1="315.6" x2="506.2" y2="333.6"/>
+<line x1="623.91" y1="315.6" x2="623.91" y2="333.6"/>
+<line x1="565.06" y1="297.6" x2="565.06" y2="315.6"/>
+<line x1="741.78" y1="315.6" x2="970.47" y2="315.6"/>
+<line x1="741.78" y1="315.6" x2="741.78" y2="333.6"/>
+<line x1="858.8" y1="315.6" x2="858.8" y2="333.6"/>
+<line x1="970.47" y1="315.6" x2="970.47" y2="333.6"/>
+<line x1="856.13" y1="297.6" x2="856.13" y2="315.6"/>
+</g>
+<g stroke="#666666" stroke-width="1" stroke-dasharray="4 3">
+<line x1="522.82" y1="297.6" x2="522.82" y2="305.6"/>
+<line x1="522.82" y1="305.6" x2="132.54" y2="305.6"/>
+<line x1="132.54" y1="305.6" x2="132.54" y2="333.6"/>
+<line x1="817.08" y1="297.6" x2="817.08" y2="309.6"/>
+<line x1="817.08" y1="309.6" x2="289" y2="309.6"/>
+<line x1="289" y1="309.6" x2="289" y2="333.6"/>
+<line x1="414.34" y1="333.6" x2="414.34" y2="325.6"/>
+<line x1="414.34" y1="325.6" x2="598.49" y2="325.6"/>
+<line x1="598.49" y1="325.6" x2="598.49" y2="333.6"/>
+<line x1="289" y1="376" x2="289" y2="384"/>
+<line x1="289" y1="384" x2="947.64" y2="384"/>
+<line x1="947.64" y1="384" x2="947.64" y2="376"/>
+</g>
+<g stroke="#333333" stroke-width="1" fill="#111111" text-anchor="middle">
+<g data-id="ceo"><title>Elena Vasquez | Chief Executive Officer | Executive</title>
+<rect x="450.31" y="20" width="121.7" height="42.4" fill="#dbeafe"/>
+<text x="511.16" y="38.27" font-size="12" stroke="none" font-weight="bold">Elena Vasquez</text>
+<text x="511.16" y="50.95" font-size="10" stroke="none">Chief Executive Officer</text>
+</g>
+<g data-id="ea"><title>Marcus Webb | Executive Assistant | Executive</title>
+<rect x="388.46" y="98.4" width="106.7" height="42.4" fill="#dbeafe"/>
+<text x="441.81" y="116.67" font-size="12" stroke="none" font-weight="bold">Marcus Webb</text>
+<text x="441.81" y="129.36" font-size="10" stroke="none">Executive Assistant</text>
+</g>
+<g data-id="cpo"><title>Hannah Okoro | Chief Product Officer | Product</title>
+<rect x="185.77" y="176.8" width="112.81" height="42.4" fill="#ffedd5"/>
+<text x="242.18" y="195.07" font-size="12" stroke="none" font-weight="bold">Hannah Okoro</text>
+<text x="242.18" y="207.76" font-size="10" stroke="none">Chief Product Officer</text>
+</g>
+<g data-id="pa"><title>Julia Brandt | Product Assistant | Product</title>
+<rect x="128.37" y="255.2" width="97.81" height="42.4" fill="#ffedd5"/>
+<text x="177.27" y="273.47" font-size="12" stroke="none" font-weight="bold">Julia Brandt</text>
+<text x="177.27" y="286.16" font-size="10" stroke="none">Product Assistant</text>
+</g>
+<g data-id="pm1"><title>Theo Laurent | Product Manager - Payments | Product</title>
+<rect x="20" y="333.6" width="150.05" height="42.4" fill="#ffedd5"/>
+<text x="95.03" y="351.87" font-size="12" stroke="none" font-weight="bold">Theo Laurent</text>
+<text x="95.03" y="364.56" font-size="10" stroke="none">Product Manager - Payments</text>
+</g>
+<g data-id="pm2"><title>Nadia Rahman | Product Manager - Search | Product</title>
+<rect x="186.05" y="333.6" width="137.27" height="42.4" fill="#ffedd5"/>
+<text x="254.68" y="351.87" font-size="12" stroke="none" font-weight="bold">Nadia Rahman</text>
+<text x="254.68" y="364.56" font-size="10" stroke="none">Product Manager - Search</text>
+</g>
+<g data-id="des"><title>Kai Nakamura | Design Lead | Product</title>
+<rect x="339.32" y="333.6" width="100.03" height="42.4" fill="#ffedd5"/>
+<text x="389.33" y="351.87" font-size="12" stroke="none" font-weight="bold">Kai Nakamura</text>
+<text x="389.33" y="364.56" font-size="10" stroke="none">Design Lead</text>
+</g>
+<g data-id="cto"><title>Samir Haddad | Chief Technology Officer | Engineering</title>
+<rect x="715.11" y="176.8" width="130.04" height="42.4" fill="#dcfce7"/>
+<text x="780.13" y="195.07" font-size="12" stroke="none" font-weight="bold">Samir Haddad</text>
+<text x="780.13" y="207.76" font-size="10" stroke="none">Chief Technology Officer</text>
+</g>
+<g data-id="em1"><title>Freya Olsen | Engineering Manager - Payments | Engineering</title>
+<rect x="480.58" y="255.2" width="168.95" height="42.4" fill="#dcfce7"/>
+<text x="565.06" y="273.47" font-size="12" stroke="none" font-weight="bold">Freya Olsen</text>
+<text x="565.06" y="286.16" font-size="10" stroke="none">Engineering Manager - Payments</text>
+</g>
+<g data-id="e1"><title>Leo Fischer | Backend Engineer | Engineering</title>
+<rect x="455.35" y="333.6" width="101.71" height="42.4" fill="#dcfce7"/>
+<text x="506.2" y="351.87" font-size="12" stroke="none" font-weight="bold">Leo Fischer</text>
+<text x="506.2" y="364.56" font-size="10" stroke="none">Backend Engineer</text>
+</g>
+<g data-id="e2"><title>Mia Kowalski | Backend Engineer | Engineering</title>
+<rect x="573.06" y="333.6" width="101.71" height="42.4" fill="#dcfce7"/>
+<text x="623.91" y="351.87" font-size="12" stroke="none" font-weight="bold">Mia Kowalski</text>
+<text x="623.91" y="364.56" font-size="10" stroke="none">Backend Engineer</text>
+</g>
+<g data-id="em2"><title>Arjun Patel | Engineering Manager - Search | Engineering</title>
+<rect x="778.04" y="255.2" width="156.17" height="42.4" fill="#dcfce7"/>
+<text x="856.13" y="273.47" font-size="12" stroke="none" font-weight="bold">Arjun Patel</text>
+<text x="856.13" y="286.16" font-size="10" stroke="none">Engineering Manager - Search</text>
+</g>
+<g data-id="e3"><title>Omar Siddiqui | Search Engineer | Engineering</title>
+<rect x="690.77" y="333.6" width="102.02" height="42.4" fill="#dcfce7"/>
+<text x="741.78" y="351.87" font-size="12" stroke="none" font-weight="bold">Omar Siddiqui</text>
+<text x="741.78" y="364.56" font-size="10" stroke="none">Search Engineer</text>
+</g>
+<g data-id="e4"><title>Rosa Delgado | Search Engineer | Engineering</title>
+<rect x="808.79" y="333.6" width="100.02" height="42.4" fill="#dcfce7"/>
+<text x="858.8" y="351.87" font-size="12" stroke="none" font-weight="bold">Rosa Delgado</text>
+<text x="858.8" y="364.56" font-size="10" stroke="none">Search Engineer</text>
+</g>
+<g data-id="e5"><title>Yuto Kimura | Data Engineer | Engineering</title>
+<rect x="924.8" y="333.6" width="91.34" height="42.4" fill="#dcfce7"/>
+<text x="970.47" y="351.87" font-size="12" stroke="none" font-weight="bold">Yuto Kimura</text>
+<text x="970.47" y="364.56" font-size="10" stroke="none">Data Engineer</text>
+</g>
+<g data-id="sre"><title>Bea Moreno | SRE Lead | Engineering</title>
+<rect x="950.21" y="255.2" width="90" height="42.4" fill="#dcfce7"/>
+<text x="995.21" y="273.47" font-size="12" stroke="none" font-weight="bold">Bea Moreno</text>
+<text x="995.21" y="286.16" font-size="10" stroke="none">SRE Lead</text>
+</g>
+</g></svg>

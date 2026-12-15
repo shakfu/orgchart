@@ -6,7 +6,7 @@
 
 ## Medium
 
-- Dotted-line routing checks segments against boxes only. Dashed segments can run along a solid connector, and two dashed lines can overlap.
+- Dotted-line routing examines at most 4000 candidate routes per line before relaxing the rule against running along other lines. On very large charts a dashed line can then overlap another line.
 - Text is not shaped. Kerning, ligatures and right-to-left or complex scripts (Arabic, Devanagari) render incorrectly.
 
 ## Low

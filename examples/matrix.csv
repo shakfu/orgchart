@@ -1,0 +1,17 @@
+id,name,title,department,manager,assistant,dotted
+ceo,Elena Vasquez,Chief Executive Officer,Executive,,,
+ea,Marcus Webb,Executive Assistant,Executive,ceo,yes,
+cpo,Hannah Okoro,Chief Product Officer,Product,ceo,,
+cto,Samir Haddad,Chief Technology Officer,Engineering,ceo,,
+pa,Julia Brandt,Product Assistant,Product,cpo,yes,
+pm1,Theo Laurent,Product Manager - Payments,Product,cpo,,em1
+pm2,Nadia Rahman,Product Manager - Search,Product,cpo,,em2
+des,Kai Nakamura,Design Lead,Product,cpo,,
+em1,Freya Olsen,Engineering Manager - Payments,Engineering,cto,,
+em2,Arjun Patel,Engineering Manager - Search,Engineering,cto,,
+sre,Bea Moreno,SRE Lead,Engineering,cto,,
+e1,Leo Fischer,Backend Engineer,Engineering,em1,,
+e2,Mia Kowalski,Backend Engineer,Engineering,em1,,des
+e3,Omar Siddiqui,Search Engineer,Engineering,em2,,
+e4,Rosa Delgado,Search Engineer,Engineering,em2,,
+e5,Yuto Kimura,Data Engineer,Engineering,em2,,pm2

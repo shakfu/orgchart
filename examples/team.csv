@@ -1,0 +1,9 @@
+id,name,title,department,manager_id
+1,Ada Lovelace,Chief Executive Officer,Executive,
+2,Grace Hopper,Chief Technology Officer,Engineering,1
+3,Alan Turing,Chief Financial Officer,Finance,1
+4,Linus Torvalds,Engineering Manager,Engineering,2
+5,Margaret Hamilton,Senior Engineer,Engineering,4
+6,Donald Knuth,Senior Engineer,Engineering,4
+7,Katherine Johnson,Controller,Finance,3
+8,Edsger Dijkstra,"Analyst, Payroll",Finance,7

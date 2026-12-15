@@ -1,0 +1,18 @@
+id,name,title,department,manager_id
+s1,Priya Raman,VP Customer Support,Support,
+s2,Tomas Novak,Support Lead EMEA,Support,s1
+s3,Mei Chen,Support Lead Americas,Support,s1
+s4,Jonas Berg,Support Agent,Support,s2
+s5,Amara Okafor,Support Agent,Support,s2
+s6,Luca Rossi,Support Agent,Support,s2
+s7,Sofia Lind,Support Agent,Support,s2
+s8,Noah Weber,Support Agent,Support,s2
+s9,Elif Kaya,Support Agent,Support,s2
+s10,Diego Ramos,Support Agent,Support,s3
+s11,Hana Sato,Support Agent,Support,s3
+s12,Owen Price,Support Agent,Support,s3
+s13,Zara Ali,Support Agent,Support,s3
+s14,Ben Carter,Support Agent,Support,s3
+s15,Ines Duarte,Support Agent,Support,s3
+s16,Kofi Mensah,Support Agent,Support,s3
+s17,Lena Vogel,Knowledge Base Editor,Documentation,s1

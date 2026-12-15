@@ -10,7 +10,7 @@ Example:
 
 from orgchart.layout import Chart, Style, layout
 from orgchart.model import OrgChartError, Person, from_records, from_tree, load, loads
-from orgchart.render import save, to_pdf, to_png, to_svg
+from orgchart.render import render, save, to_pdf, to_png, to_svg
 
 __all__ = [
     "Chart",
@@ -22,6 +22,7 @@ __all__ = [
     "layout",
     "load",
     "loads",
+    "render",
     "save",
     "to_pdf",
     "to_png",

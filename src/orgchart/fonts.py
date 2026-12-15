@@ -10,6 +10,7 @@ or complex-script reordering.
 from __future__ import annotations
 
 import io
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Protocol
@@ -52,9 +53,16 @@ class _AfmMetrics:
     descent: float = 0.207
 
     def width(self, text: str, size: float) -> float:
-        # Non-ASCII characters get the average Latin glyph width.
-        w = self.widths
-        return sum(w[o - 32] if 32 <= o <= 126 else 556 for o in map(ord, text)) * size / 1000
+        return sum(self._advance(c) for c in text) * size / 1000
+
+    def _advance(self, char: str) -> int:
+        o = ord(char)
+        if 32 <= o <= 126:
+            return self.widths[o - 32]
+        if unicodedata.combining(char):
+            return 0
+        # CJK and other wide characters are one em; others get the average Latin width.
+        return 1000 if unicodedata.east_asian_width(char) in ("W", "F") else 556
 
 
 HELVETICA = _AfmMetrics(tuple(map(int, _REGULAR_AFM.split())))
@@ -73,7 +81,9 @@ class EmbeddedFont:
             ) from e
         self.path = path
         try:
-            self._tt: Any = TTFont(path, fontNumber=0, lazy=True)
+            with open(path, "rb") as f:  # read once: lazy parsing would hold the file open
+                self._data = f.read()
+            self._tt: Any = TTFont(io.BytesIO(self._data), fontNumber=0, lazy=True)
             tt = self._tt
             self.upm: int = tt["head"].unitsPerEm
             self.ascent = tt["hhea"].ascent / self.upm
@@ -124,7 +134,7 @@ class EmbeddedFont:
         opts.notdef_outline = True
         opts.layout_features = []
         opts.name_IDs = []
-        font = TTFont(self.path, fontNumber=0)
+        font = TTFont(io.BytesIO(self._data), fontNumber=0)
         sub = subset.Subsetter(opts)
         sub.populate(unicodes={ord(c) for c in text})
         sub.subset(font)

@@ -1,0 +1,59 @@
+{
+  "id": "ceo",
+  "name": "\u738b\u6653\u660e",
+  "title": "\u9996\u5e2d\u6267\u884c\u5b98 / Chief Executive Officer",
+  "department": "Executive",
+  "children": [
+    {
+      "name": "\u4f50\u85e4 \u82b1\u5b50",
+      "title": "\u65e5\u672c\u652f\u793e\u9577",
+      "department": "Japan",
+      "children": [
+        {
+          "name": "\u7530\u4e2d \u5065\u592a",
+          "title": "\u55b6\u696d\u90e8\u9577",
+          "department": "Japan"
+        },
+        {
+          "name": "\u9234\u6728 \u7f8e\u54b2",
+          "title": "\u30a8\u30f3\u30b8\u30cb\u30a2",
+          "department": "Japan"
+        }
+      ]
+    },
+    {
+      "name": "\uae40\ubbfc\uc900",
+      "title": "\ud55c\uad6d \uc9c0\uc0ac\uc7a5",
+      "department": "Korea",
+      "children": [
+        {
+          "name": "\uc774\uc11c\uc5f0",
+          "title": "\ub9c8\ucf00\ud305 \ub9e4\ub2c8\uc800",
+          "department": "Korea"
+        }
+      ]
+    },
+    {
+      "name": "\u0410\u043d\u043d\u0430 \u0421\u043c\u0438\u0440\u043d\u043e\u0432\u0430",
+      "title": "\u0414\u0438\u0440\u0435\u043a\u0442\u043e\u0440 \u043f\u043e \u0415\u0432\u0440\u043e\u043f\u0435",
+      "department": "Europe",
+      "children": [
+        {
+          "name": "\u039d\u03af\u03ba\u03bf\u03c2 \u03a0\u03b1\u03c0\u03b1\u03b4\u03cc\u03c0\u03bf\u03c5\u03bb\u03bf\u03c2",
+          "title": "\u0394\u03b9\u03b5\u03c5\u03b8\u03c5\u03bd\u03c4\u03ae\u03c2 \u03a0\u03c9\u03bb\u03ae\u03c3\u03b5\u03c9\u03bd",
+          "department": "Europe"
+        },
+        {
+          "name": "Nguy\u1ec5n Th\u1ecb Lan",
+          "title": "K\u1ebf to\u00e1n tr\u01b0\u1edfng",
+          "department": "Europe"
+        },
+        {
+          "name": "Zo\u00eb Bront\u00eb-M\u00fcller",
+          "title": "Responsable Qualit\u00e9",
+          "department": "Europe"
+        }
+      ]
+    }
+  ]
+}

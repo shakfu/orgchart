@@ -1,0 +1,31 @@
+{
+  "name": "Ada Lovelace",
+  "title": "Chief Executive Officer",
+  "department": "Executive",
+  "reports": [
+    {
+      "name": "Grace Hopper",
+      "title": "Chief Technology Officer",
+      "department": "Engineering",
+      "reports": [
+        {
+          "name": "Linus Torvalds",
+          "title": "Engineering Manager",
+          "department": "Engineering",
+          "reports": [
+            {"name": "Margaret Hamilton", "title": "Senior Engineer", "department": "Engineering"},
+            {"name": "Donald Knuth", "title": "Senior Engineer", "department": "Engineering"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alan Turing",
+      "title": "Chief Financial Officer",
+      "department": "Finance",
+      "reports": [
+        {"name": "Katherine Johnson", "title": "Controller", "department": "Finance"}
+      ]
+    }
+  ]
+}

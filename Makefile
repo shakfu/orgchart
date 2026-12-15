@@ -6,7 +6,7 @@
 
 .PHONY: all sync build rebuild test lint lint-check format format-check \
         typecheck qa clean distclean wheel sdist dist check publish-test \
-        publish upgrade coverage coverage-html docs release help
+        publish upgrade coverage coverage-html docs release examples help
 
 # Default target
 all: build
@@ -21,6 +21,10 @@ build:
 
 # Alias for build
 rebuild: build
+
+# Render examples/*.csv and examples/*.json to examples/output/*.svg
+examples:
+	@uv run python examples/render.py
 
 # Run tests
 test:
@@ -124,6 +128,7 @@ help:
 	@echo "  build        - Sync the editable install"
 	@echo "  rebuild      - Alias for build"
 	@echo "  test         - Run tests"
+	@echo "  examples     - Render examples to examples/output/"
 	@echo "  lint         - Lint with ruff (applies fixes)"
 	@echo "  lint-check   - Lint with ruff (check only)"
 	@echo "  format       - Format with ruff"

@@ -7,6 +7,8 @@ Every box has the same depth extent, so levels sit at a fixed pitch.
 
 from __future__ import annotations
 
+import bisect
+import heapq
 import itertools
 import math
 from collections.abc import Iterator
@@ -27,6 +29,8 @@ class Style:
     ``stack_leaves`` stacks a manager's reports in two columns beside a
     vertical connector line when all of them are leaves and there are at least
     this many; 0 disables it.
+    ``root_gap`` separates unconnected trees. Departments take fills from
+    ``palette`` in order of first appearance; a person's ``color`` overrides.
     ``font``/``bold_font`` are TrueType/OpenType paths, measured and embedded
     in PDFs; they need fontTools. ``bold_font`` defaults to ``font``.
     """
@@ -48,6 +52,19 @@ class Style:
     text: str = "#111111"
     background: str | None = "#ffffff"
     stroke_width: float = 1
+    root_gap: float = 48
+    palette: tuple[str, ...] = (
+        "#dbeafe",
+        "#ffedd5",
+        "#dcfce7",
+        "#fee2e2",
+        "#ccfbf1",
+        "#fef9c3",
+        "#f3e8ff",
+        "#fce7f3",
+        "#ecfccb",
+        "#cffafe",
+    )
     font: str | None = None
     bold_font: str | None = None
 
@@ -80,6 +97,7 @@ class Text:
     text: str
     size: float
     bold: bool
+    box: int = -1  # index into Chart.boxes
 
 
 @dataclass
@@ -141,6 +159,8 @@ def _pack(contours: list[_Contour], gap: float) -> tuple[list[float], _Contour]:
     """
     if not contours:
         return [], []
+    if len(contours) == 1:  # a single report: nothing to pack, and no copy for long chains
+        return [0.0], contours[0]
     left = _pack_left(contours, gap)
     mirrored = [[(-hi, -lo) for lo, hi in c] for c in reversed(contours)]
     right = [-s for s in reversed(_pack_left(mirrored, gap))]
@@ -195,36 +215,80 @@ def _swap(box: Box) -> Box:
     return Box(box.y, box.x, box.h, box.w, box.fill, box.person)
 
 
-def _channel_paths(a: Box, b: Box, boxes: list[Box], gap: float) -> list[list[_Pt]]:
-    """Orthogonal paths that leave and enter through top/bottom sides.
+def _cost(path: list[_Pt], gap: float) -> float:
+    """Path length plus a penalty per bend."""
+    length = sum(abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in itertools.pairwise(path))
+    return length + 8 * gap * (len(path) - 2)
+
+
+def _outward(values: list[float], lo: float, hi: float) -> Iterator[float]:
+    """Yield sorted *values* inside [lo, hi] first, then by distance outside it."""
+    i, j = bisect.bisect_left(values, lo), bisect.bisect_right(values, hi)
+    yield from values[i:j]
+    left, right = i - 1, j
+    while left >= 0 or right < len(values):
+        dl = lo - values[left] if left >= 0 else math.inf
+        dr = values[right] - hi if right < len(values) else math.inf
+        if dl <= dr:
+            yield values[left]
+            left -= 1
+        else:
+            yield values[right]
+            right += 1
+
+
+_Candidate = tuple[float, list[_Pt]]
+
+
+def _channel_paths(
+    a: Box, b: Box, boxes: list[Box], gap: float
+) -> tuple[list[Iterator[_Candidate]], list[list[_Pt]]]:
+    """Streams of (cost, path) for paths that leave and enter through top/bottom sides.
 
     Three segments: down or up to a horizontal channel, across, into *b*.
     Five segments: to a channel beside *a*'s row, across to a vertical lane,
-    along it to a channel beside *b*'s row, across, into *b*. Channels and lanes
-    lie *gap* outside box edges; the lane outside the outermost box always exists.
+    along it to a channel beside *b*'s row, across, into *b*. Channels lie 1,
+    1.5 or 2 *gap* outside box edges, so several dashed lines can share a gap
+    side by side; lanes lie 1 *gap* out. Each stream visits channels or lanes
+    outward from the span between the two boxes, so it is roughly cheapest first.
+    Also returns the five-segment paths along the two outermost lanes, which are
+    the most expensive but rarely blocked.
     """
-    ys = sorted({y for o in boxes for y in (o.y - gap, o.y + o.h + gap)})
+    tracks = (1.0, 1.5, 2.0)
+    ys = sorted({y for o in boxes for k in tracks for y in (o.y - k * gap, o.y + o.h + k * gap)})
     xs = sorted({x for o in boxes for x in (o.x - gap, o.x + o.w + gap)})
+    ca, cb = (a.x + a.w / 2, a.y + a.h / 2), (b.x + b.w / 2, b.y + b.h / 2)
 
     def exit_to(box: Box, y: float, toward: _Pt) -> _Pt | None:
         if box.y <= y <= box.y + box.h:
             return None
         return _anchor(box, "bottom" if y > box.y else "top", toward)
 
-    def near(box: Box) -> tuple[float, float]:
-        return box.y - gap, box.y + box.h + gap
+    def three() -> Iterator[_Candidate]:
+        for y in _outward(ys, *sorted((ca[1], cb[1]))):
+            pa, pb = exit_to(a, y, (cb[0], y)), exit_to(b, y, (ca[0], y))
+            if pa and pb:
+                path = [pa, (pa[0], y), (pb[0], y), pb]
+                yield _cost(path, gap), path
 
-    paths = []
-    for y in ys:
-        pa = exit_to(a, y, (b.x + b.w / 2, y))
-        pb = exit_to(b, y, (a.x + a.w / 2, y))
-        if pa and pb:
-            paths.append([pa, (pa[0], y), (pb[0], y), pb])
-    for y1, y2, x in itertools.product(near(a), near(b), xs):
+    def via_lane(y1: float, y2: float, x: float) -> list[_Pt] | None:
         pa, pb = exit_to(a, y1, (x, y1)), exit_to(b, y2, (x, y2))
         if pa and pb:
-            paths.append([pa, (pa[0], y1), (x, y1), (x, y2), (pb[0], y2), pb])
-    return paths
+            return [pa, (pa[0], y1), (x, y1), (x, y2), (pb[0], y2), pb]
+        return None
+
+    def five(y1: float, y2: float) -> Iterator[_Candidate]:
+        for x in _outward(xs, *sorted((ca[0], cb[0]))):
+            path = via_lane(y1, y2, x)
+            if path:
+                yield _cost(path, gap), path
+
+    def near(box: Box) -> tuple[float, ...]:
+        return box.y - gap, box.y + box.h + gap, box.y - 2 * gap, box.y + box.h + 2 * gap
+
+    combos = [(y1, y2) for y1 in near(a) for y2 in near(b)]
+    outer = [via_lane(y1, y2, x) for y1, y2 in combos for x in (xs[0], xs[-1])]
+    return [three()] + [five(y1, y2) for y1, y2 in combos], [p for p in outer if p]
 
 
 class _BoxIndex:
@@ -256,16 +320,69 @@ class _BoxIndex:
         return False
 
 
-def _route(a: Box, b: Box, boxes: list[Box], gap: float, index: _BoxIndex) -> list[_Pt]:
+class _SegIndex:
+    """Axis-aligned segments already drawn, to keep new dashed lines off them."""
+
+    def __init__(self, cell: float) -> None:
+        self.cell = cell
+        self.cells: dict[tuple[int, int], list[tuple[float, float, float, float]]] = {}
+
+    def _keys(self, x0: float, y0: float, x1: float, y1: float) -> Iterator[tuple[int, int]]:
+        c = self.cell
+        for i in range(math.floor(x0 / c), math.floor(x1 / c) + 1):
+            for j in range(math.floor(y0 / c), math.floor(y1 / c) + 1):
+                yield i, j
+
+    def add(self, p: _Pt, q: _Pt) -> None:
+        seg = (min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1]))
+        if seg[0] == seg[2] or seg[1] == seg[3]:  # diagonals cannot run along anything
+            for key in self._keys(*seg):
+                self.cells.setdefault(key, []).append(seg)
+
+    def runs_along(self, p: _Pt, q: _Pt, tol: float) -> bool:
+        """Whether p-q is parallel to, within *tol* of, and overlapping a stored segment."""
+        x0, x1 = sorted((p[0], q[0]))
+        y0, y1 = sorted((p[1], q[1]))
+        flat, upright = y1 - y0 < 1e-9, x1 - x0 < 1e-9
+        for key in self._keys(x0 - tol, y0 - tol, x1 + tol, y1 + tol):
+            for sx0, sy0, sx1, sy1 in self.cells.get(key, ()):
+                along_x = flat and sy1 - sy0 < 1e-9 and abs(sy0 - y0) < tol
+                along_y = upright and sx1 - sx0 < 1e-9 and abs(sx0 - x0) < tol
+                if (along_x and min(x1, sx1) - max(x0, sx0) > tol) or (
+                    along_y and min(y1, sy1) - max(y0, sy0) > tol
+                ):
+                    return True
+        return False
+
+
+def _route(
+    a: Box, b: Box, boxes: list[Box], gap: float, index: _BoxIndex, drawn: _SegIndex
+) -> list[_Pt]:
     """Polyline from *a* to *b* that avoids every other box, where one exists.
 
-    Tries the straight segment between facing sides, then orthogonal paths in
-    order of length plus a penalty per bend. Falls back to the straight segment.
+    Tries the straight segment between facing sides if it is axis-aligned,
+    then orthogonal paths in roughly increasing length plus a penalty per bend.
+    A path must also not run along a line in *drawn*; if none of the cheapest
+    candidates qualifies, that rule is dropped. Falls back to the straight
+    segment.
     """
     ca, cb = (a.x + a.w / 2, a.y + a.h / 2), (b.x + b.w / 2, b.y + b.h / 2)
 
-    def clear(path: list[_Pt]) -> bool:
-        return not any(index.hits(p, q, gap / 2, (a, b)) for p, q in itertools.pairwise(path))
+    # Candidates share many segments (each exit and entry, for a start), so cache per segment.
+    blocked: dict[tuple[_Pt, _Pt], bool] = {}
+    overlaps: dict[tuple[_Pt, _Pt], bool] = {}
+
+    def seg_ok(p: _Pt, q: _Pt, strict: bool) -> bool:
+        if (p, q) not in blocked:
+            blocked[p, q] = index.hits(p, q, gap / 2, (a, b))
+        if blocked[p, q] or not strict:
+            return not blocked[p, q]
+        if (p, q) not in overlaps:
+            overlaps[p, q] = drawn.runs_along(p, q, gap / 2)
+        return not overlaps[p, q]
+
+    def clear(path: list[_Pt], strict: bool = True) -> bool:
+        return all(seg_ok(p, q, strict) for p, q in itertools.pairwise(path))
 
     if a.y + a.h <= b.y or b.y + b.h <= a.y:
         up, down = (a, b) if a.y < b.y else (b, a)
@@ -279,19 +396,35 @@ def _route(a: Box, b: Box, boxes: list[Box], gap: float, index: _BoxIndex) -> li
             _anchor(lt, "right", cb if lt is a else ca),
             _anchor(rt, "left", ca if rt is b else cb),
         ]
-    if clear(straight):
+    (x1, y1), (x2, y2) = straight
+    # A diagonal crosses the solid connectors at odd angles; take it only as a fallback.
+    if (abs(x1 - x2) < 1e-9 or abs(y1 - y2) < 1e-9) and clear(straight):
         return straight
 
-    paths = _channel_paths(a, b, boxes, gap)
-    swapped = _channel_paths(_swap(a), _swap(b), [_swap(o) for o in boxes], gap)
-    paths += [[(y, x) for x, y in path] for path in swapped]
+    def unswap(path: list[_Pt]) -> list[_Pt]:
+        return [(y, x) for x, y in path]
 
-    def cost(path: list[_Pt]) -> float:
-        length = sum(abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in itertools.pairwise(path))
-        return length + 8 * gap * (len(path) - 2)
+    swapped_boxes = [_swap(o) for o in boxes]
 
-    paths.sort(key=cost)
-    return next((path for path in paths if clear(path)), straight)
+    def candidates() -> Iterator[_Candidate]:
+        streams, _ = _channel_paths(a, b, boxes, gap)
+        swapped, _ = _channel_paths(_swap(a), _swap(b), swapped_boxes, gap)
+        streams += [((c, unswap(path)) for c, path in stream) for stream in swapped]
+        return heapq.merge(*streams, key=lambda cp: cp[0])
+
+    # Each pass examines a bounded number of the cheapest candidates, so a dotted
+    # line with no clear path cannot scan every channel of a large chart.
+    for strict in (True, False):
+        for _, path in itertools.islice(candidates(), _MAX_CANDIDATES):
+            if clear(path, strict):
+                return path
+    outer = _channel_paths(a, b, boxes, gap)[1]
+    outer += map(unswap, _channel_paths(_swap(a), _swap(b), swapped_boxes, gap)[1])
+    outer.sort(key=lambda path: _cost(path, gap))
+    return next((path for path in outer if clear(path, strict=False)), straight)
+
+
+_MAX_CANDIDATES = 4000
 
 
 def layout(roots: list[Person], style: Style | None = None) -> Chart:
@@ -350,7 +483,10 @@ def layout(roots: list[Person], style: Style | None = None) -> Chart:
     def stack_end(start: float, n: int) -> float:
         return start + (n + 1) // 2 * row_pitch - s.sibling_gap
 
+    contours: dict[int, _Contour] = {}
+
     def place(p: Person) -> _Contour:
+        """Contour of *p*'s subtree; its reports' contours must already be known."""
         half = breadth(p) / 2
         cont: _Contour = [(-half, half)]
         out: list[_Seg] = []
@@ -367,7 +503,7 @@ def layout(roots: list[Person], style: Style | None = None) -> Chart:
             lo, hi, spine = stack(reports, start, out)
             cont += [(lo, hi)] * (levels_through(stack_end(start, len(reports))) - level)
         elif reports:
-            shifts, merged = _pack([place(c) for c in reports], s.sibling_gap)
+            shifts, merged = _pack([contours.pop(id(c)) for c in reports], s.sibling_gap)
             mid = (shifts[0] + shifts[-1]) / 2
             top = level * pitch
             spine = top - s.level_gap / 2
@@ -382,19 +518,20 @@ def layout(roots: list[Person], style: Style | None = None) -> Chart:
         segs[id(p)] = out
         return cont
 
-    shifts, _ = _pack([place(r) for r in roots], s.sibling_gap)
+    # Reverse pre-order visits reports before managers, without recursion.
+    for p in reversed(everyone):
+        contours[id(p)] = place(p)
+    shifts, _ = _pack([contours[id(r)] for r in roots], s.root_gap)
     placed: list[tuple[float, float, Person]] = []  # (breadth low, depth top, person)
     all_segs: list[_Seg] = []
-
-    def emit(p: Person, b: float, d: float) -> None:
+    todo = [(r, sh, 0.0) for r, sh in reversed(list(zip(roots, shifts)))]
+    while todo:  # pre-order, so boxes are listed manager first, left to right
+        p, b, d = todo.pop()
         placed.append((b - breadth(p) / 2, d, p))
-        all_segs.extend((b + b1, d + d1, b + b2, d + d2) for b1, d1, b2, d2 in segs.get(id(p), []))
-        for c in (*p.assistants, *p.reports):
+        all_segs.extend((b + b1, d + d1, b + b2, d + d2) for b1, d1, b2, d2 in segs[id(p)])
+        for c in reversed((*p.assistants, *p.reports)):
             cb, cd = rel[id(c)]
-            emit(c, b + cb, d + cd)
-
-    for r, sh in zip(roots, shifts):
-        emit(r, sh, 0.0)
+            todo.append((c, b + cb, d + cd))
 
     m = s.margin
     min_b = min((bl for bl, _, _ in placed), default=0.0)
@@ -407,11 +544,16 @@ def layout(roots: list[Person], style: Style | None = None) -> Chart:
 
     chart = Chart(span_b if tb else span_d, span_d if tb else span_b, s)
     chart.lines = [Line(*xy(b1, d1), *xy(b2, d2)) for b1, d1, b2, d2 in all_segs]
+    fills: dict[str, str] = {}
+    for p in everyone:
+        if p.department and p.department not in fills and s.palette:
+            fills[p.department] = s.palette[len(fills) % len(s.palette)]
     by_id: dict[str, Box] = {}
     for bl, d, p in placed:
         x, y = xy(bl, d)
         w, h = (breadth(p), depth_ext) if tb else (depth_ext, breadth(p))
-        box = by_id[p.id] = Box(x, y, w, h, p.color or s.fill, p)
+        fill = p.color or fills.get(p.department) or s.fill
+        box = by_id[p.id] = Box(x, y, w, h, fill, p)
         chart.boxes.append(box)
         nl, tl = lines_of[id(p)]
         top = y + (h - len(nl) * name_lh - len(tl) * title_lh) / 2
@@ -420,12 +562,18 @@ def layout(roots: list[Person], style: Style | None = None) -> Chart:
             met = bold if is_bold else regular
             # Centre the font's ascent+descent box within the 1.2 em line.
             base = top + (1.2 - met.ascent - met.descent) * size / 2 + met.ascent * size
-            chart.texts.append(Text(x + w / 2, base, text, size, is_bold))
+            chart.texts.append(Text(x + w / 2, base, text, size, is_bold, len(chart.boxes) - 1))
             top += 1.2 * size
-    gap = min(s.level_gap, s.sibling_gap) / 4
+    # Channels run midway between box edges and the bus lines (level_gap / 2 out).
+    gap = min(s.level_gap / 4, s.sibling_gap / 2)
     index = _BoxIndex(chart.boxes)
+    drawn = _SegIndex(index.cell)
+    for ln in chart.lines:
+        drawn.add((ln.x1, ln.y1), (ln.x2, ln.y2))
     for p in everyone:
         for mid in p.dotted:
-            path = _route(by_id[mid], by_id[p.id], chart.boxes, gap, index)
+            path = _route(by_id[mid], by_id[p.id], chart.boxes, gap, index, drawn)
+            for u, v in itertools.pairwise(path):
+                drawn.add(u, v)
             chart.lines += [Line(*u, *v, dashed=True) for u, v in itertools.pairwise(path)]
     return chart

@@ -1,0 +1,39 @@
+id,name,title,department,manager
+p1,Iris Calloway,Chief Executive Officer,Executive,
+p2,Desmond Ruiz,VP Engineering,Engineering,p1
+p3,Ophelia Grant,VP Sales,Sales,p1
+p4,Ravi Menon,Head of Finance,Finance,p1
+p5,Sun Li,Head of Legal,Legal,p1
+p6,Greta Halvorsen,VP Operations,Operations,p1
+e1,Noor Haddad,Platform Director,Engineering,p2
+e2,Callum Price,Product Engineering Director,Engineering,p2
+e3,Ana Petrovic,Data Director,Engineering,p2
+e11,Tariq Aziz,Infrastructure Manager,Engineering,e1
+e12,Jonas Weber,Developer Experience Manager,Engineering,e1
+e21,Ellie Brooks,Web Team Manager,Engineering,e2
+e22,Marco Conti,Mobile Team Manager,Engineering,e2
+e23,Ines Duarte,API Team Manager,Engineering,e2
+e31,Kwame Asante,Analytics Manager,Engineering,e3
+e11-0,Ada Hart,Software Engineer,Engineering,e11
+e11-1,Ben Lowe,Software Engineer,Engineering,e11
+e11-2,Cara Park,Software Engineer,Engineering,e11
+e12-0,Dev Reyes,Software Engineer,Engineering,e12
+e12-1,Eli Stone,Software Engineer,Engineering,e12
+e21-0,Fay Vance,Software Engineer,Engineering,e21
+e21-1,Gus Hart,Software Engineer,Engineering,e21
+e21-2,Hal Lowe,Software Engineer,Engineering,e21
+e21-3,Ivy Park,Software Engineer,Engineering,e21
+e22-0,Jon Reyes,Software Engineer,Engineering,e22
+e22-1,Kim Stone,Software Engineer,Engineering,e22
+e22-2,Lou Vance,Software Engineer,Engineering,e22
+e23-0,Max Hart,Software Engineer,Engineering,e23
+e23-1,Nia Lowe,Software Engineer,Engineering,e23
+e31-0,Ole Park,Data Analyst,Engineering,e31
+e31-1,Pia Reyes,Data Analyst,Engineering,e31
+e31-2,Raj Stone,Data Analyst,Engineering,e31
+s1,Paloma Reyes,Account Executive,Sales,p3
+s2,Victor Hale,Account Executive,Sales,p3
+f1,Mina Sato,Accountant,Finance,p4
+o1,Bruno Keller,Facilities Manager,Operations,p6
+o2,Lena Novak,IT Support Lead,Operations,p6
+o3,Teodor Ilic,Procurement Specialist,Operations,p6

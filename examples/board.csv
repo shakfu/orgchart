@@ -1,0 +1,10 @@
+ID,Name,Title,Department,Manager ID
+b1,Ruth Adler,Chair of the Board,Board,
+b2,Samuel Osei,Independent Director,Board,
+b3,Clara Moreau,Chief Executive Officer,Executive,
+b4,Victor Hale,Company Secretary,Legal,b1
+b5,Nadia Petrov,Chief Operating Officer,Operations,b3
+b6,Felix Grant,Chief Product Officer,Product,b3
+b7,Yuki Tanaka,Head of Logistics,Operations,b5
+
+b8,Arjun Mehta,Product Manager,Product,b6
