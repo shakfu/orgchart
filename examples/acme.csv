@@ -1,0 +1,18 @@
+id,name,title,manager,color,assistant,dotted
+ceo,Ada Lovelace,Chief Executive Officer,,#dbeafe,,
+ea,Charles Babbage,Executive Assistant,ceo,,yes,
+cto,Grace Hopper,Chief Technology Officer,ceo,,,
+cfo,Luca Pacioli,Chief Financial Officer,ceo,,,
+coo,Henry Gantt,Chief Operating Officer,ceo,,,
+eng1,Ken Thompson,Platform Lead,cto,#dcfce7,,
+eng2,Barbara Liskov,Architecture Lead,cto,#dcfce7,,
+eng3,Dennis Ritchie,Systems Engineer,eng1,,,
+eng4,Bjarne Stroustrup,Compiler Engineer,eng1,,,
+eng5,Edsger Dijkstra,Algorithms,eng2,,,
+fin1,Mary Somerville,Controller,cfo,,,
+fin2,Ada Byron King,Senior Director of Financial Planning and Analysis,cfo,,,eng2
+ops1,Frederick Taylor,Logistics,coo,,,
+ops2,Lillian Gilbreth,Process Engineering,coo,,,
+ops3,W. Edwards Deming,Quality,coo,,,
+ops4,Taiichi Ohno,Lean Manufacturing,coo,,,
+ops5,Shigeo Shingo,Quick Changeover,coo,,,

@@ -1,0 +1,12 @@
+{
+  "name": "Ada Lovelace",
+  "title": "Chief Executive Officer",
+  "color": "#dbeafe",
+  "children": [
+    {"name": "Grace Hopper", "title": "Chief Technology Officer", "children": [
+      {"name": "Ken Thompson", "title": "Platform Lead"},
+      {"name": "Barbara Liskov", "title": "Architecture Lead"}
+    ]},
+    {"name": "Luca Pacioli", "title": "Chief Financial Officer"}
+  ]
+}
